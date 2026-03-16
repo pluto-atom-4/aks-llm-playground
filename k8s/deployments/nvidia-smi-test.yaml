@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nvidia-smi-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nvidia-smi-test
+  template:
+    metadata:
+      labels:
+        app: nvidia-smi-test
+    spec:
+      nodeSelector:
+        agentpool: gpu
+      tolerations:
+        - key: "sku"
+          operator: "Equal"
+          value: "gpu"
+          effect: "NoSchedule"
+      containers:
+        - name: nvidia-smi
+          image: nvidia/cuda:12.1.0-runtime-ubuntu22.04
+          command: ["bash", "-c", "nvidia-smi && sleep 3600"]
+          resources:
+            requests:
+              nvidia.com/gpu: 1
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              nvidia.com/gpu: 1
+              cpu: "2"
+              memory: "4Gi"
+

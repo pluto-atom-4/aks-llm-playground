@@ -1,0 +1,189 @@
+# Agent Routing Configuration
+# Defines how different task types are routed to specialized agents/tools
+
+version: "1.0"
+project: "aks-llm-playground"
+
+# Define agent specializations
+agents:
+  docker_agent:
+    name: "Docker & Containerization Specialist"
+    description: "Handles Docker image building, optimization, and registry operations"
+    capabilities:
+      - build-image
+      - push-image
+      - optimize-dockerfile
+      - manage-docker-credentials
+    mcp_server: "mcp_servers/docker_ops.py"
+    tools:
+      - docker build
+      - docker push
+      - docker inspect
+
+  k8s_agent:
+    name: "Kubernetes Orchestration Specialist"
+    description: "Manages job submission, monitoring, scaling, and debugging"
+    capabilities:
+      - submit-job
+      - monitor-job
+      - scale-resources
+      - debug-failures
+      - check-gpu-availability
+    mcp_server: "mcp_servers/k8s_ops.py"
+    tools:
+      - kubectl apply
+      - kubectl get/describe
+      - kubectl logs
+      - kubectl delete
+
+  azure_agent:
+    name: "Azure Infrastructure Specialist"
+    description: "Manages ACR, AKS, node pools, storage, and Azure resources"
+    capabilities:
+      - manage-acr
+      - manage-aks-clusters
+      - manage-node-pools
+      - manage-storage
+      - authenticate-azure
+    mcp_server: "mcp_servers/azure_ops.py"
+    tools:
+      - az acr
+      - az aks
+      - az storage
+
+  python_agent:
+    name: "Python Training Specialist"
+    description: "Develops and debugs training scripts, manages dependencies"
+    capabilities:
+      - modify-training-script
+      - manage-dependencies
+      - debug-training-errors
+      - optimize-code
+    tools:
+      - uv (package management)
+      - pytest
+      - python debugger
+      - profiling tools
+
+# Task routing rules
+routing:
+  # Docker-related tasks
+  - task_pattern: "(build|Dockerfile|image|docker)"
+    agent: "docker_agent"
+    priority: high
+    context: "Use Docker operations MCP server"
+
+  # Kubernetes-related tasks
+  - task_pattern: "(kubectl|job|pod|deploy|k8s|kubernetes|nodepool)"
+    agent: "k8s_agent"
+    priority: high
+    context: "Use Kubernetes operations MCP server"
+
+  # Azure-related tasks
+  - task_pattern: "(azure|AKS|ACR|az |blob|storage|resource group)"
+    agent: "azure_agent"
+    priority: high
+    context: "Use Azure operations MCP server"
+
+  # Python training tasks
+  - task_pattern: "(train|pytorch|llm|finetune|requirements|python|script|error)"
+    agent: "python_agent"
+    priority: medium
+    context: "Use Python development tools, modify training scripts"
+
+# Workflow orchestration (multi-agent workflows)
+workflows:
+  prepare_and_deploy_cpu:
+    name: "Prepare and Deploy CPU Training"
+    description: "Build CPU image, push to ACR, submit to Kubernetes"
+    steps:
+      - agent: "docker_agent"
+        task: "build-image"
+        input: "docker/Dockerfile.cpu"
+
+      - agent: "azure_agent"
+        task: "get-acr-server"
+
+      - agent: "docker_agent"
+        task: "push-image"
+
+      - agent: "k8s_agent"
+        task: "submit-job"
+        input: "k8s/jobs/job-train-cpu.yaml"
+
+  prepare_and_deploy_gpu:
+    name: "Prepare and Deploy GPU Training"
+    description: "Build GPU image, check GPU availability, submit to Kubernetes"
+    prerequisites:
+      - "GPU nodepool exists"
+      - "Sufficient GPU quota"
+    steps:
+      - agent: "python_agent"
+        task: "validate-training-script"
+        input: "src/llm-training/llm_finetune.py"
+
+      - agent: "docker_agent"
+        task: "build-image"
+        input: "docker/Dockerfile.gpu"
+
+      - agent: "azure_agent"
+        task: "get-acr-server"
+
+      - agent: "docker_agent"
+        task: "push-image"
+
+      - agent: "k8s_agent"
+        task: "check-gpu-availability"
+
+      - agent: "k8s_agent"
+        task: "submit-job"
+        input: "k8s/jobs/job-llm-finetune-gpu.yaml"
+
+  debug_training_failure:
+    name: "Debug Training Failure"
+    description: "Collect diagnostics and identify root cause"
+    steps:
+      - agent: "k8s_agent"
+        task: "get-job-status"
+
+      - agent: "k8s_agent"
+        task: "get-pod-logs"
+
+      - agent: "python_agent"
+        task: "analyze-error"
+
+      - agent: "azure_agent"
+        task: "check-resource-availability"
+
+# Context-specific configurations
+contexts:
+  development:
+    description: "Local development without cloud infrastructure"
+    enabled_agents:
+      - "python_agent"
+    disabled_agents:
+      - "azure_agent"
+      - "k8s_agent"
+    note: "Use for modifying and testing scripts locally"
+
+  staging:
+    description: "Staging environment with small AKS cluster"
+    enabled_agents:
+      - "python_agent"
+      - "docker_agent"
+      - "k8s_agent"
+      - "azure_agent"
+    note: "Good for end-to-end testing before production"
+
+  production:
+    description: "Production training runs"
+    enabled_agents:
+      - "docker_agent"
+      - "k8s_agent"
+      - "azure_agent"
+    disabled_agents:
+      - "python_agent"  # Python changes should be made in dev/staging first
+    safety_checks:
+      - "Require explicit approval for large jobs"
+      - "Enforce resource limits"
+      - "Enable cost monitoring"

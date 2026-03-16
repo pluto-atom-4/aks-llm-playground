@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mnist-train-cpu
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: mnist-train
+          image: <ACR_LOGIN_SERVER>/mnist-train:cpu-v1
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+  backoffLimit: 1
+

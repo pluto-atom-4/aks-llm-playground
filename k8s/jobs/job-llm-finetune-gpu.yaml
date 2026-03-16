@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: llm-finetune-gpu
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        agentpool: gpu
+      tolerations:
+        - key: "sku"
+          operator: "Equal"
+          value: "gpu"
+          effect: "NoSchedule"
+      containers:
+        - name: llm-finetune
+          image: <ACR_LOGIN_SERVER>/llm-finetune:gpu-v1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MODEL_NAME
+              value: "mistralai/Mistral-7B-Instruct-v0.2"
+            - name: DATASET_NAME
+              value: "tatsu-lab/alpaca"
+            - name: OUTPUT_DIR
+              value: "/app/output"
+          resources:
+            requests:
+              nvidia.com/gpu: 1
+              cpu: "2"
+              memory: "16Gi"
+            limits:
+              nvidia.com/gpu: 1
+              cpu: "4"
+              memory: "24Gi"
+          volumeMounts:
+            - name: output
+              mountPath: /app/output
+      volumes:
+        - name: output
+          emptyDir: {}
+  backoffLimit: 1
+

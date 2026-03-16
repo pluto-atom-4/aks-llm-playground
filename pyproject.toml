@@ -1,0 +1,75 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aks-llm-playground"
+version = "0.1.0"
+description = "Cost-efficient language model training on Azure Kubernetes Service"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "AKS LLM Playground Contributors"}]
+
+# Core dependencies for both CPU and GPU training
+dependencies = [
+    # PyTorch and vision (CPU training)
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "tqdm>=4.65.0",
+
+    # HuggingFace ecosystem (GPU/LLM training)
+    "transformers>=4.30.0",
+    "datasets>=2.10.0",
+    "peft>=0.4.0",  # LoRA/QLoRA support
+
+    # Utilities
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+# Development dependencies
+dev = [
+    "pytest>=7.3.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+]
+
+# GPU-specific (for runtime optimization on CUDA systems)
+gpu = [
+    "accelerate>=0.20.0",  # Distributed training helper
+    "bitsandbytes>=0.39.0",  # 8-bit and 4-bit quantization
+]
+
+# Azure integration
+azure = [
+    "azure-storage-blob>=12.0.0",
+    "azure-container-registry>=1.0.0",
+]
+
+# All extras combined
+all = [
+    "aks-llm-playground[dev,gpu,azure]"
+]
+
+[tool.uv]
+# uv package management settings
+managed = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+select = ["E", "F", "W"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
