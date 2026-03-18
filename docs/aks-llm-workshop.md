@@ -1,206 +1,345 @@
-1. Printable workshop PDF content (copy into Word/LaTeX and export as PDF)
+1. # AKS + LLM Training Workshop Curriculum
 
-Title:  
-Step‑by‑Step AKS + LLM Training Workshop
-Cost‑Optimized Language Model Training on Azure Kubernetes Service
+**Status:** ✅ **Lab 1 Complete** | ⏳ **Labs 2-8 In Development**
 
-Audience:  
-Engineers with Azure AI Fundamentals or equivalent
+**Printable Content:** Copy this document into Word/Google Docs and export as PDF for workshop materials.
 
-Duration:  
-1 day (can be stretched to 2 days)
-Module 1 – AKS Foundations for AI
+---
 
-Objectives:
+## Workshop Overview
 
-    Understand why AKS is used for LLM workloads
+**Title:** Step‑by‑Step AKS + LLM Training Workshop  
+**Subtitle:** Cost‑Optimized Language Model Training on Azure Kubernetes Service
 
-    Learn basic AKS concepts relevant to AI
+**Audience:** Engineers with Azure AI Fundamentals or equivalent  
+**Duration:** 1 day (can be stretched to 2 days)  
+**Prerequisites:** See **AGENT_SETUP.md** for local environment setup
 
-Key Topics:
+---
 
-    Kubernetes for AI/LLM workloads
+## Learning Path
+## Module 1 – AKS Foundations for AI
 
-    Node pools (CPU vs GPU)
+**Status:** ✅ **Complete** – See `docs/labs/lab-01-create-minimal-aks-cluster.md`
 
-    Spot vs on‑demand GPU nodes
+### Objectives
 
-    Storage options (Blob, Files, PVCs)
+- Understand why AKS is used for LLM workloads
+- Learn basic AKS concepts relevant to AI
 
-Lab 1 – Create a Minimal AKS Cluster (CPU‑Only)
+### Key Topics
 
-    Create a 1‑node Standard_B2s AKS cluster
+- Kubernetes for AI/LLM workloads
+- Node pools (CPU vs GPU)
+- Spot vs on‑demand GPU nodes
+- Storage options (Blob, Files, PVCs)
 
-    Configure kubectl and test connectivity
+### Lab 1 – Create a Minimal AKS Cluster (CPU‑Only)
 
-    Deploy a simple container and verify logs
+✅ **Available:** `docs/labs/lab-01-create-minimal-aks-cluster.md`
 
-Module 2 – Containerizing AI Training
+**Activities:**
+- Create a 1‑node Standard_B2s AKS cluster
+- Configure kubectl and test connectivity
+- Deploy a simple Kubernetes Job and verify execution
+- Learn when to add GPU capability
 
-Objectives:
+**Time:** 15-20 minutes  
+**Cost:** ~$0.15/hour
 
-    Package a training script into a Docker image
+**After Lab 1:**
+- You have a working AKS cluster
+- You understand cluster creation and kubectl basics
+- Ready to containerize training scripts (Lab 2)
+- Ready to add GPU capability (Lab 4)
 
-    Push the image to Azure Container Registry (ACR)
+---
 
-Key Topics:
+## Module 2 – Containerizing AI Training
 
-    Dockerfile best practices
+**Status:** ⏳ **In Development** – Lab file coming soon
 
-    Lightweight base images
+### Objectives
 
-    Managing Python dependencies
+- Package a training script into a Docker image
+- Push the image to Azure Container Registry (ACR)
 
-Lab 2 – Containerize a PyTorch Training Script
+### Key Topics
 
-    Implement a small PyTorch training script (MNIST/text)
+- Dockerfile best practices
+- Lightweight base images
+- Managing Python dependencies with `uv` (see **UV_GUIDE.md**)
 
-    Build and tag a Docker image
+### Lab 2 – Containerize a PyTorch Training Script
 
-    Push to ACR and run locally
+⏳ **Planned:** Build on existing training scripts in `src/cpu-training/` and `src/llm-training/`
 
-Module 3 – Running Training Jobs on AKS (CPU)
+**Activities (planned):**
+- Implement a small PyTorch training script (MNIST/text)
+- Build and tag a Docker image
+- Push to ACR and run locally
+- Understand image optimization for cost
 
-Objectives:
+**Expected Duration:** 30-40 minutes
 
-    Run training as a Kubernetes Job
+**Prerequisite:** Completion of Lab 1
 
-    Mount data from Azure Blob Storage
+---
 
-Key Topics:
+## Module 3 – Running Training Jobs on AKS (CPU)
 
-    Jobs vs Deployments
+**Status:** ⏳ **In Development** – Lab file coming soon
 
-    Resource requests/limits
+### Objectives
 
-    Volume mounts
+- Run training as a Kubernetes Job
+- Mount data from Azure Blob Storage
 
-Lab 3 – Run Training as a Kubernetes Job
+### Key Topics
 
-    Create a Job YAML referencing your ACR image
+- Jobs vs Deployments (see **CLAUDE.md** for patterns)
+- Resource requests/limits
+- Volume mounts and persistent storage
 
-    Mount a dataset from Blob Storage (via CSI or init container)
+### Lab 3 – Run Training as a Kubernetes Job
 
-    View logs and verify training completion
+⏳ **Planned:** Deploy CPU training to the cluster
 
-Module 4 – GPU Node Pools and Spot Nodes
+**Activities (planned):**
+- Create a Job YAML referencing your ACR image
+- Mount a dataset from Blob Storage (via CSI or init container)
+- View logs and verify training completion
+- Monitor job resource usage
 
-Objectives:
+**Expected Duration:** 30-40 minutes
 
-    Add a GPU node pool with Spot pricing
+**Prerequisites:** Completion of Labs 1 & 2
 
-    Validate GPU availability in pods
+---
 
-Key Topics:
+## Module 4 – GPU Node Pools and Spot Nodes
 
-    GPU SKUs (e.g., Standard_NC4as_T4_v3)
+**Status:** ⏳ **In Development** – Lab file coming soon
 
-    Spot node pools
+### Objectives
 
-    Taints, tolerations, and node selectors
+- Add a GPU node pool with Spot pricing
+- Validate GPU availability in pods
 
-Lab 4 – Add a GPU Node Pool
+### Key Topics
 
-    Add a Spot GPU node pool
+- GPU SKUs (e.g., Standard_NC4as_T4_v3)
+- Spot node pools for cost optimization
+- Taints, tolerations, and node selectors (see **CLAUDE.md** lines 96-99)
 
-    Deploy a GPU test pod (nvidia‑smi)
+### Lab 4 – Add a GPU Node Pool
 
-    Scale GPU node pool up/down
+⏳ **Planned:** Extend Lab 1 cluster with GPU capability
 
-Module 5 – LLM Fine‑Tuning with LoRA/QLoRA
+**Activities (planned):**
+- Add a Spot GPU node pool to the existing cluster
+- Deploy a GPU test pod (nvidia‑smi)
+- Scale GPU node pool up/down
+- Understand cost implications
 
-Objectives:
+**Expected Duration:** 15-20 minutes
 
-    Run a small LLM fine‑tuning job on AKS
+**Prerequisites:** Completion of Lab 1
 
-    Use PEFT to minimize GPU cost
+**Alternative (Advanced):** Use Agent Teams to automate nodepool creation (see **AGENT_SETUP.md** Example 3, lines 224-236)
 
-Key Topics:
+---
 
-    PEFT, LoRA, QLoRA
+## Module 5 – LLM Fine‑Tuning with LoRA/QLoRA
 
-    Checkpointing to Blob Storage
+**Status:** ⏳ **In Development** – Lab file coming soon
 
-    Short‑run, small‑dataset fine‑tuning
+### Objectives
 
-Lab 5 – Run a QLoRA Fine‑Tune on AKS
+- Run a small LLM fine‑tuning job on AKS
+- Use PEFT to minimize GPU cost
 
-    Use a small model (e.g., 7–8B)
+### Key Topics
 
-    Use a tiny dataset (100–300 samples)
+- PEFT, LoRA, QLoRA (see **CLAUDE.md** lines 22-31 for architecture)
+- Checkpointing to Blob Storage
+- Short‑run, small‑dataset fine‑tuning for cost control
 
-    Run a Job on the GPU node pool
+### Lab 5 – Run a QLoRA Fine‑Tune on AKS
 
-    Save checkpoints to Blob Storage
+⏳ **Planned:** Deploy LLM fine-tuning to GPU cluster
 
-Module 6 – Distributed Training Basics (CPU Simulation)
+**Activities (planned):**
+- Use a small model (e.g., 7–8B, like Mistral or Llama)
+- Use a tiny dataset (100–300 samples)
+- Run a Job on the GPU node pool
+- Save checkpoints to Blob Storage
+- Understand QLoRA memory optimization (80GB → 16GB)
 
-Objectives:
+**Expected Duration:** 45-60 minutes
 
-    Understand multi‑node training patterns
+**Prerequisites:** Completion of Labs 1, 2, 3, & 4
 
-    Simulate DDP on CPU nodes
+**Key Resource:** `src/llm-training/llm_finetune.py` (existing training script)
 
-Key Topics:
+---
 
-    PyTorch DDP
+## Module 6 – Distributed Training Basics (CPU Simulation)
 
-    NCCL / communication backends
+**Status:** ⏳ **In Development** – Lab file coming soon
 
-    Headless services
+### Objectives
 
-Lab 6 – Run a DDP Job on CPU Nodes
+- Understand multi‑node training patterns
+- Simulate DDP (Distributed Data Parallel) on CPU nodes
 
-    Create a 2‑node CPU pool
+### Key Topics
 
-    Run a toy DDP training script
+- PyTorch DDP communication patterns
+- NCCL and communication backends
+- Headless services for inter-pod networking
+- Cost analysis: single-node GPU vs multi-node CPU
 
-    Verify multi‑pod coordination
+### Lab 6 – Run a DDP Job on CPU Nodes
 
-Module 7 – Monitoring and Cost Control
+⏳ **Planned:** Multi-node training simulation
 
-Objectives:
+**Activities (planned):**
+- Create a 2‑node CPU pool (extend Lab 1)
+- Run a toy DDP training script
+- Verify multi‑pod coordination
+- Debug inter-pod communication
 
-    Monitor GPU utilization and job health
+**Expected Duration:** 40-50 minutes
 
-    Implement basic cost governance
+**Prerequisites:** Completion of Labs 1, 2, & 3
 
-Key Topics:
+---
 
-    Azure Monitor for containers
+## Module 7 – Monitoring and Cost Control
 
-    Log Analytics
+**Status:** ⏳ **In Development** – Lab file coming soon
 
-    Cost Management budgets and alerts
+### Objectives
 
-Lab 7 – Enable Monitoring and Cost Alerts
+- Monitor GPU utilization and job health
+- Implement basic cost governance
 
-    Enable monitoring for AKS
+### Key Topics
 
-    View GPU utilization during a job
+- Azure Monitor for containers
+- Log Analytics and job diagnostics
+- Cost Management budgets and alerts
+- Real-time GPU utilization dashboards
 
-    Create a cost alert on the resource group
+### Lab 7 – Enable Monitoring and Cost Alerts
 
-Module 8 – Integrating AKS with Azure AI Foundry
+⏳ **Planned:** Production monitoring setup
 
-Objectives:
+**Activities (planned):**
+- Enable monitoring for AKS cluster
+- View GPU utilization metrics during a job
+- Create a cost alert on the resource group
+- Set up budget limits to prevent overspending
 
-    Use AKS as compute for Azure AI Foundry
+**Expected Duration:** 20-30 minutes
 
-    Orchestrate training and evaluation
+**Prerequisites:** Completion of Labs 1-5
 
-Key Topics:
+---
 
-    Registering AKS as a compute target
+## Module 8 – Integrating AKS with Azure AI Foundry
 
-    Submitting jobs from Foundry
+**Status:** ⏳ **In Development** – Lab file coming soon
 
-    Tracking metrics and artifacts
+### Objectives
 
-Lab 8 – End‑to‑End Training from Azure AI Foundry
+- Use AKS as compute for Azure AI Foundry
+- Orchestrate training and evaluation pipelines
 
-    Register AKS
+### Key Topics
 
-    Trigger a fine‑tuning job
+- Registering AKS as a compute target in Foundry
+- Submitting jobs from Foundry UI
+- Tracking metrics and artifacts
+- Full MLOps integration
 
-    Evaluate the trained model
+### Lab 8 – End‑to‑End Training from Azure AI Foundry
+
+⏳ **Planned:** Enterprise AI platform integration
+
+**Activities (planned):**
+- Register your AKS cluster in Azure AI Foundry
+- Trigger a fine‑tuning job from Foundry UI
+- Evaluate the trained model
+- Track artifacts and metrics
+- Understand Foundry → AKS → Blob Storage flow
+
+**Expected Duration:** 40-50 minutes
+
+**Prerequisites:** Completion of Labs 1-5
+
+---
+
+## Quick Start (For Experienced Users)
+
+If you're comfortable with Kubernetes and Docker:
+
+1. **Lab 1:** ~15 minutes (cluster setup)
+2. **Labs 2-5:** ~2-3 hours (training pipeline)
+3. **Labs 6-8:** Optional advanced topics
+
+**Total estimated time:** 1 day (intensive) or 2 days (with breaks)
+
+---
+
+## Using Agent Teams (Automation Alternative)
+
+Instead of running manual CLI commands, you can use Claude agent teams to automate infrastructure and training workflows. See:
+
+- **AGENT_SETUP.md** – Configuration and usage
+- **CLAUDE.md** – Architecture overview
+- Examples:
+  - "Prepare and submit a CPU training job to AKS"
+  - "Add a GPU nodepool with Spot VMs"
+  - "Debug the failed training job"
+
+---
+
+## Documentation Reference
+
+| Document | Purpose |
+|----------|---------|
+| **lab-01-create-minimal-aks-cluster.md** | ✅ Create and configure AKS cluster |
+| **CLAUDE.md** | Architecture, training patterns, design concepts |
+| **AGENT_SETUP.md** | Automation using agent teams and MCP servers |
+| **UV_GUIDE.md** | Python dependency management with `uv` |
+| **README.md** | Project overview and getting started |
+
+---
+
+## Contributing New Labs
+
+Each lab should follow this structure:
+
+1. **Prerequisites** – What learner needs to know/have
+2. **Objectives** – What they'll learn
+3. **Step-by-step instructions** – Clear, testable commands
+4. **Expected output** – How to verify success
+5. **Troubleshooting** – Common issues and fixes
+6. **Next steps** – What comes after
+7. **Time estimate** – How long it should take
+
+Submit new labs as pull requests to `docs/labs/` directory.
+
+---
+
+## Feedback & Improvements
+
+This workshop is evolving. If you find issues, missing content, or want to contribute:
+- Report inconsistencies
+- Suggest new lab topics
+- Submit pull requests with improvements
+- Provide timing estimates from real experience
+
+---
